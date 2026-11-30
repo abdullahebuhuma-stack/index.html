@@ -442,6 +442,7 @@ const CONFIG = {
   //  1) drive: "Google Drive dosya kimliği"  (dosya "Bağlantıya sahip herkes" olarak paylaşılmış olmalı)
   //  2) file : "dosya-adi.mp3"             (şarkıyı index.html ile AYNI klasöre koyarsan önce o çalar, olmazsa Drive denenir)
   TRACKS: [
+    { title: "Ben Yakamozun Sen Dolunayım", file: "ben-yakamozun-sen-dolunayim.mp3" },
     { title: "ÇuvaldıZ", file: "cuvaldiz.mp3", credit: "Söz & Müzik: Engin YAVRU" },
     { title: "YEDİ 77", file: "yedi-77.mp3", credit: "Söz & Müzik: Engin YAVRU" },
     { title: "BarBar", file: "bar-bar.mp3", credit: "Söz & Müzik: Engin YAVRU" },
@@ -945,6 +946,7 @@ else initLive();
 /* Her girişte Döner → radyo jingle → 1 şarkı; sonra Masal → Seda → jingle → 3 şarkı. */
 if (tracks.length){
   pendingSeek = 0;
+  idx = 0; livePos = 0;
   openingJingle = true;
   songsSinceAd = 0;
   startAdBreak();
