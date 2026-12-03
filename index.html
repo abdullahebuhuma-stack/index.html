@@ -951,6 +951,7 @@ if (tracks.length){
   openingJingle = true;
   songsSinceAd = 0;
   startAdBreak();
+  songsPerBreak = 2;   // yalnız açılışta: Yakamoz ve EskideN arka arkaya, reklam sonra
   $('gate').classList.add('sponsor-opening');
   $('openingSponsorImage').hidden=false;
   $('gate').querySelector('h2').textContent = 'DÖNER AĞACI';
