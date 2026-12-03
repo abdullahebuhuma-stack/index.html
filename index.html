@@ -665,12 +665,12 @@ function showSeda(on){
  }else el.hidden=true;
 }
 $('sedaClose').onclick=()=>{sedaDismissed=true;showSeda(false);};
-let openingJingle = false, adRetryCount = 0, adLastTime = 0;
+let openingJingle = false, resumeAt = 0, adRetryCount = 0, adLastTime = 0;
 function nextAd(){
   adRetryCount = 0; adLastTime = 0; pendingSeek = 0;
   showMasal(false);showSeda(false);showDoner(false);masalAd=false;sedaAd=false;donerAd=false;masalDismissed=false;sedaDismissed=false;donerDismissed=false;
   $('donerSponsor').classList.remove('parla');
-  if (!adQ.length){ inAd = false; isIdent = false; sponsorParla(false); const next = openingJingle ? idx : nextIndex(1); openingJingle = false; load(next); if (wantPlay) play(); return; }
+  if (!adQ.length){ inAd = false; isIdent = false; sponsorParla(false); const next = openingJingle ? idx : nextIndex(1); const seekTo = openingJingle ? resumeAt : 0; openingJingle = false; resumeAt = 0; load(next); pendingSeek = seekTo; if (wantPlay) play(); return; }
   adAlt = [].concat(adQ.shift()); srcTry = 0;
   masalAd=adAlt[0]==='masal-cay-evi.mp3';
   sedaAd=adAlt[0]==='Seda Baharat.mp3';
@@ -801,7 +801,11 @@ function initLive(){
   // Eski (zamansız) kayıtlar ve reklam sırasında çıkış normal açılışı kullanır.
   const age = r ? Date.now() - r.savedAt : NaN;
   const explicitJingle = new URLSearchParams(location.search).has('jingle');
-  if (!GIFT && !explicitJingle && r && r.sig === listSig()
+  if (r){                                           // liste değiştiyse şarkıyı dosya adından bul
+    const j = tracks.findIndex((_,k)=>fileOf(k) === r.f);
+    if (j >= 0) r.i = j; else if (r.sig !== listSig()) r = null;
+  }
+  if (!GIFT && !explicitJingle && r
       && Number.isInteger(r.i) && r.i >= 0 && r.i < tracks.length
       && Number.isFinite(r.savedAt) && age >= 0){
     resumeFromVisit = true;
@@ -816,7 +820,8 @@ function initLive(){
 }
 function saveLive(){
   if (!started || pendingSeek > 0) return;
-  try { localStorage.setItem(RESUME_KEY, JSON.stringify({ sig: listSig(), i: idx, t: audio.currentTime || 0, savedAt: Date.now(), inAd: inAd, songsSinceAd: songsSinceAd })); } catch(e){}
+  const opening = openingJingle;                    // açılış reklamında: sıradaki şarkı ve saniyesi saklanır
+  try { localStorage.setItem(RESUME_KEY, JSON.stringify({ sig: listSig(), f: fileOf(idx), i: idx, t: opening ? resumeAt : (audio.currentTime || 0), savedAt: Date.now(), inAd: opening ? false : inAd, songsSinceAd: songsSinceAd })); } catch(e){}
 }
 bind('loadedmetadata', ()=>{
   if (pendingSeek > 0){
@@ -946,12 +951,11 @@ else initLive();
 
 /* Her girişte Döner → radyo jingle → 1 şarkı; sonra Masal → Seda → jingle → 3 şarkı. */
 if (tracks.length){
-  pendingSeek = 0;
-  idx = 0; livePos = 0;
+  resumeAt = pendingSeek; pendingSeek = 0;          // dinleyici kaldığı yerden devam eder
   openingJingle = true;
   songsSinceAd = 0;
   startAdBreak();
-  songsPerBreak = 2;   // yalnız açılışta: Yakamoz ve EskideN arka arkaya, reklam sonra
+  if (idx === 0 && !resumeAt) songsPerBreak = 2;   // yalnız baştan açılışta: Yakamoz ve EskideN arka arkaya, reklam sonra
   $('gate').classList.add('sponsor-opening');
   $('openingSponsorImage').hidden=false;
   $('gate').querySelector('h2').textContent = 'DÖNER AĞACI';
