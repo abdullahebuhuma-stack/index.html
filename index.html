@@ -1330,9 +1330,17 @@ if (tracks.length){
       api:CONFIG.API,
       getName:()=>label(me),
       onMessage(entry){
+        /* mesaj en fazla 2 dakika üstte durur; yenilenince eski mesaj tekrar sabitlenmez (cevap gelirse yine görünür) */
+        const PIN_MS=120000,age=Date.now()-(entry.createdAt||0);
+        if(age>=PIN_MS){conversations.set(entry.id,{wait:null,pins:[],timer:null});return;}
         const message=pinAdd(entry.name&&entry.name!=='Dinleyici'?entry.name:'Sen',entry.text,'me','Mesajın');
         const wait=document.createElement('div');wait.className='wait';pin.appendChild(wait);
-        conversations.set(entry.id,{wait,pins:[message],timer:null});
+        const conversation={wait,pins:[message],timer:null};
+        conversation.timer=setTimeout(()=>{
+          if(conversation.wait)conversation.wait.remove();conversation.wait=null;
+          unpinAll(conversation.pins);conversation.pins=[];
+        },PIN_MS-age);
+        conversations.set(entry.id,conversation);
       },
       onStatus(entry,state){
         const row=conversations.get(entry.id)?.wait;if(!row)return;
