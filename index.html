@@ -13,6 +13,8 @@
 <meta property="og:title" content="RadyoAI">
 <meta property="og:description" content="MyByYavRu şarkıları kesintisiz çalıyor.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a855f7'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,6 +32,17 @@ button:focus-visible,input:focus-visible,.track:focus-visible{outline:2px solid 
 .display{font-family:'Space Grotesk',Inter,sans-serif}
 
 #app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#appBar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 14px;background:linear-gradient(90deg,#2a1645,#14141c);border-bottom:1px solid rgba(168,85,247,.4);font-size:13px;color:var(--text)}
+#appBar[hidden],body.yayin #appBar{display:none}
+#appBar img{width:30px;height:30px;border-radius:8px;flex:none}
+#appBar .at{flex:1;min-width:0;line-height:1.25}#appBar .at b{display:block;font-size:13px}#appBar .at small{color:var(--faint);font-size:11px}
+#appBtn{flex:none;background:var(--purple);color:#fff;font-weight:700;border-radius:99px;padding:8px 14px;font-size:13px}
+#appX{flex:none;background:none;color:var(--faint);font-size:20px;padding:0 4px;line-height:1}
+#appGuide{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+#appGuide[hidden]{display:none}
+#appGuide .ag{width:100%;max-width:440px;background:#14141c;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));color:var(--text)}
+#appGuide h3{margin:0 0 12px;font-size:17px}#appGuide ol{margin:0 0 16px;padding-left:22px;line-height:1.7;font-size:15px}
+#appGuide .ag button{width:100%;background:var(--purple);color:#fff;font-weight:700;border-radius:99px;padding:12px;font-size:15px}
 header{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0e0e14;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:32px;height:32px;border-radius:9px;background:var(--purple);display:grid;place-items:center;font-weight:700;font-size:18px;box-shadow:0 0 18px rgba(168,85,247,.5)}
@@ -365,6 +378,7 @@ body.yayin .sponsorbox{padding-bottom:7px}
 </head>
 <body>
 <div id="app">
+  <div id="appBar" hidden><img src="icon-192.png" alt=""><div class="at"><b>RadyoAI uygulaması</b><small>Ana ekrandan tek dokunuşla aç</small></div><button type="button" id="appBtn">Yükle</button><button type="button" id="appX" aria-label="Kapat">×</button></div>
   <header>
     <div class="brand"><div class="logo display">R</div><b class="display">RADYOAI</b></div>
     <button type="button" id="showChat" aria-controls="listWrap">Sohbeti aç</button>
@@ -551,6 +565,7 @@ $('showChat').onclick=()=>{
   const url=new URL(location.href);url.searchParams.delete('yayin');history.replaceState(null,'',url);
   $('listWrap').scrollIntoView({block:'nearest'});
 };
+const ART = [{src:'icon-512.png',sizes:'512x512',type:'image/png'},{src:'icon-192.png',sizes:'192x192',type:'image/png'}];
 const A = $('audio'), B = new Audio();
 B.preload = 'auto'; B.setAttribute('playsinline','');
 B.id = 'audio-buffer'; B.hidden = true; document.body.appendChild(B);
@@ -684,7 +699,7 @@ function startAdBreak(){
   $('sub').textContent = 'Sponsor: ' + ADS.NAME;
   $('giftLine').hidden = true;
   document.title = 'Reklam Arası · RadyoAI';
-  if ('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Reklam Arası', artist: ADS.NAME, album: 'RadyoAI' }); } catch(e){} }
+  if ('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Reklam Arası', artist: ADS.NAME, album: 'RadyoAI', artwork: ART }); } catch(e){} }
   nextAd(); saveLive();
 }
 
@@ -742,7 +757,7 @@ function nextAd(){
   isIdent=/jingle/i.test(adAlt[0]);
   if(isIdent){sponsorParla(false);$('title').textContent='DJ YavRu';$('sub').textContent='RadyoAI';document.title='DJ YavRu · RadyoAI';}
   if(masalAd){sponsorParla(false);$('title').textContent='Masal Çay Evi';$('sub').textContent='Sponsor: Masal Çay Evi';document.title='Masal Çay Evi · RadyoAI';}
-  if ('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: donerAd ? 'Döner Ağacı' : masalAd ? 'Masal Çay Evi' : isIdent ? 'DJ YavRu' : 'Reklam Arası', artist: donerAd ? 'Döner Ağacı' : masalAd ? 'Masal Çay Evi' : isIdent ? 'RadyoAI' : ADS.NAME, album: 'RadyoAI' }); } catch(e){} }
+  if ('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: donerAd ? 'Döner Ağacı' : masalAd ? 'Masal Çay Evi' : isIdent ? 'DJ YavRu' : 'Reklam Arası', artist: donerAd ? 'Döner Ağacı' : masalAd ? 'Masal Çay Evi' : isIdent ? 'RadyoAI' : ADS.NAME, album: 'RadyoAI', artwork: ART }); } catch(e){} }
   useSource(encodeURI(adAlt.shift()));
   if (masalAd) showMasal(true);
   if (sedaAd) showSeda(true);
@@ -961,7 +976,7 @@ function showMeta(){
   $('cur').textContent = fmt(audio.currentTime); $('dur').textContent = fmt(audio.duration);
   document.title = label + ' · RadyoAI';
   if ('mediaSession' in navigator){
-    navigator.mediaSession.metadata = new MediaMetadata({ title: label, artist: T.credit ? 'Engin YAVRU' : CONFIG.ARTIST, album: 'RadyoAI' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: label, artist: T.credit ? 'Engin YAVRU' : CONFIG.ARTIST, album: 'RadyoAI', artwork: ART });
   }
 }
 function startXfade(){
@@ -1593,6 +1608,38 @@ if (tracks.length){
       const e=Date.parse(d.bitis||'');end=d.metin&&e?e:0;if(end)txt.textContent=d.metin;tick();}catch(_){}
   };
   load();setInterval(load,60000);setInterval(tick,5000);
+})();
+</script>
+<div id="appGuide" hidden><div class="ag"><h3 id="agT">RadyoAI'yi ana ekrana ekle</h3><ol id="agL"></ol><button type="button" id="agOk">Tamam</button></div></div>
+<script>
+/* ---- uygulama (ana ekran) kurulumu ---- */
+(function(){
+  if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone) return;
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const bar=document.getElementById('appBar'),KEY='radioai-app-bar-closed';
+  let deferred=null;
+  const closedRecently=()=>{try{return Date.now()-Number(localStorage.getItem(KEY)||0)<3*86400000;}catch(_){return false;}};
+  const show=()=>{if(!closedRecently())bar.hidden=false;};
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show();});
+  window.addEventListener('appinstalled',()=>{bar.hidden=true;deferred=null;});
+  if(ios) setTimeout(show,4000);
+  const guide=(title,steps)=>{document.getElementById('agT').textContent=title;const l=document.getElementById('agL');l.innerHTML='';
+    steps.forEach(t=>{const li=document.createElement('li');li.textContent=t;l.appendChild(li);});document.getElementById('appGuide').hidden=false;};
+  document.getElementById('appBtn').addEventListener('click',async()=>{
+    if(deferred){deferred.prompt();try{await deferred.userChoice;}catch(_){}deferred=null;bar.hidden=true;return;}
+    if(ios){
+      const safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|TikTok/.test(ua);
+      guide("RadyoAI'yi ana ekrana ekle",safari?
+        ["Paylaş düğmesine dokun (kutudan çıkan ok ⬆️). Görmüyorsan önce alttaki ••• düğmesine dokun.","Listede “Ana Ekrana Ekle”yi seç.","Sağ üstte “Ekle”ye dokun. RadyoAI ikonu ana ekranında."]:
+        ["Bu sayfayı Safari'de aç (sağ üstteki menüden “Safari'de Aç”).","Paylaş düğmesine dokun (⬆️).","“Ana Ekrana Ekle” → “Ekle”."]);
+      return;
+    }
+    guide("RadyoAI'yi uygulama olarak yükle",["Tarayıcının sağ üstündeki ⋮ menüsünü aç.","“Uygulamayı yükle” ya da “Ana ekrana ekle”yi seç.","“Yükle”ye dokun."]);
+  });
+  document.getElementById('appX').addEventListener('click',()=>{bar.hidden=true;try{localStorage.setItem(KEY,String(Date.now()));}catch(_){}});
+  document.getElementById('agOk').addEventListener('click',()=>{document.getElementById('appGuide').hidden=true;});
 })();
 </script>
 <script src="radio-chat-bridge.js?v=2" defer></script>

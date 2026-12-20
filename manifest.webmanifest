@@ -1,0 +1,19 @@
+{
+  "name": "RadyoAI",
+  "short_name": "RadyoAI",
+  "description": "RadyoAI — bağımsız şarkılar kesintisiz çalıyor. DJ YavRu ile canlı sohbet.",
+  "lang": "tr",
+  "id": "/",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08080c",
+  "theme_color": "#08080c",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
