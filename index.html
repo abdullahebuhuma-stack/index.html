@@ -262,7 +262,7 @@ body.yayin #yayinInfo{display:block;flex:none;text-align:center;padding:14px 16p
 .sedaArtwork{display:block;width:100%;height:auto;max-height:86vh;max-height:86dvh;object-fit:contain;filter:drop-shadow(0 0 22px #f5aa3060)}
 
 /* Two permanent sponsors share the existing Seda Baharat design. */
-.sponsor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1120px;margin:0 auto}
+.sponsor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1120px;margin:0 auto}
 .sponsor-grid .sponsor{width:100%;max-width:none;min-width:0;margin:0}
 .sponsor-grid .sponsor-cerceve{height:100%}
 .sponsor-grid .sponsor-kart{height:100%;display:flex;align-items:center}
@@ -283,8 +283,27 @@ body.yayin #yayinInfo{display:block;flex:none;text-align:center;padding:14px 16p
 #donerSponsor .sponsor-butonlar a{background:linear-gradient(180deg,#ffd08a,#df943f);color:#2b180d;box-shadow:0 2px 8px #0006}
 #donerSponsor .sponsor-butonlar a.ikincil{background:#24170f;color:#ffd08a;border:1px solid #b87431;box-shadow:none}
 #donerSponsor .sponsor-butonlar a:focus-visible{outline-color:#ffd08a}
+/* Ziraat Taksi: taksi sarısı ve siyah */
+#taksiSponsor .sponsor-cerceve{background:repeating-linear-gradient(45deg,#FFC700 0 10px,#111 10px 20px);box-shadow:0 4px 16px #0008}
+#taksiSponsor .sponsor-kart{background:linear-gradient(125deg,#1a1a1a,#0d0d0d);color:#fff}
+#taksiSponsor .sponsor-kart::after{background:linear-gradient(100deg,transparent,#ffc70022,transparent)}
+#taksiSponsor .sponsor-rozet{background:#FFC700;color:#111}
+#taksiSponsor .sponsor-logo{background:#FFC700;border-radius:9px;display:flex;align-items:center;justify-content:center;min-height:48px;padding:4px 6px}
+#taksiSponsor .taksi-logo{display:flex;align-items:center;gap:5px;color:#111;font-weight:900;line-height:1;text-align:left}
+#taksiSponsor .taksi-logo i{font-style:normal;font-size:24px}
+#taksiSponsor .taksi-logo b{display:block;font-size:15px;letter-spacing:.04em}
+#taksiSponsor .taksi-logo small{display:block;font-size:9px;font-weight:800;letter-spacing:.12em;margin-top:2px}
+#taksiSponsor .sponsor-yazi,#taksiSponsor .sponsor-slogan{color:#fff}
+#taksiSponsor .sponsor-slogan span{color:#FFC700}
+#taksiSponsor .sponsor-butonlar a{background:#FFC700;color:#111;box-shadow:0 2px 8px #0006}
+#taksiSponsor .sponsor-butonlar a.ikincil{background:#111;color:#FFC700;border:1px solid #FFC700;box-shadow:none}
+#taksiSponsor .sponsor-butonlar a:focus-visible{outline-color:#FFC700}
 @media(max-width:760px){
  .sponsorbox{padding:16px 10px 10px}
+ #taksiSponsor .sponsor-logo{min-height:36px}
+ #taksiSponsor .taksi-logo i{font-size:18px}
+ #taksiSponsor .taksi-logo b{font-size:12px}
+ #taksiSponsor .taksi-logo small{font-size:7.5px}
  .sponsor-grid{gap:10px}
  .sponsor-grid .sponsor-kart{padding:10px 8px 8px}
  .sponsor-grid .sponsor-ust{flex-direction:column;align-items:stretch;gap:7px}
@@ -312,7 +331,7 @@ body.yayin #showChat{display:block}
 
 /* Compact permanent sponsors leave more room for chat. */
 .sponsorbox{padding:11px 10px 7px}
-.sponsor-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:304px;gap:8px}
+.sponsor-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:456px;gap:8px}
 .sponsor-grid .sponsor{display:block;padding-top:0}
 .sponsor-grid .sponsor-cerceve{padding:2px;border-radius:12px}
 .sponsor-grid .sponsor-kart{padding:4px 6px;border-radius:10px}
@@ -328,6 +347,19 @@ body.yayin #showChat{display:block}
 .sponsor-grid .sponsor-davet{position:absolute;top:auto;bottom:-18px;left:0;right:auto;display:block;width:max-content;max-width:100%;margin:0;line-height:12px;text-align:center;padding:1px 5px;font-size:8px}
 body:not(.yayin) .sponsorbox{padding-bottom:20px}
 body.yayin .sponsorbox{padding-bottom:7px}
+#taksiSponsor .sponsor-logo{min-height:0;height:28px;padding:2px 4px}
+#taksiSponsor .taksi-logo{gap:4px}
+#taksiSponsor .taksi-logo i{font-size:15px}
+#taksiSponsor .taksi-logo b{font-size:11px;letter-spacing:.02em}
+#taksiSponsor .taksi-logo small{font-size:6.5px;letter-spacing:.06em;margin-top:1px}
+@media(max-width:440px){
+ .sponsor-grid{gap:6px}
+ .sponsor-grid .sponsor-kart{padding:4px}
+ .sponsor-grid .sponsor-butonlar{gap:3px}
+ .sponsor-grid .sponsor-butonlar a{padding:4px 3px;font-size:10px;letter-spacing:-.01em}
+}
+#taksiSponsor .kisa{display:none}
+@media(max-width:400px){#taksiSponsor .uzun{display:none}#taksiSponsor .kisa{display:inline}}
 
 </style>
 </head>
@@ -387,6 +419,19 @@ body.yayin .sponsorbox{padding-bottom:7px}
           <div class="sponsor-butonlar">
             <a href="tel:+902622701818" aria-label="Döner Ağacı telefonla ara">📞 Ara</a>
             <a class="ikincil" href="https://www.google.com/maps/dir/?api=1&destination=D%C3%B6ner%20A%C4%9Fac%C4%B1%20Sakarya%2C%20%C5%9Eeker%2C%20S.%20Ekrem%20Bayram%20Sk.%2C%20Adapazar%C4%B1/Sakarya" target="_blank" rel="noopener" aria-label="Döner Ağacı yol tarifi">📍 Yol tarifi</a>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="sponsor" id="taksiSponsor">
+      <span class="sponsor-rozet">SPONSOR</span>
+      <div class="sponsor-cerceve"><div class="sponsor-kart"><div class="sponsor-ust">
+        <div class="sponsor-logo"><div class="taksi-logo"><i aria-hidden="true">🚕</i><div><b>ZİRAAT</b><small>TAKSİ DURAĞI</small></div></div></div>
+        <div class="sponsor-yazi">
+          <p class="sponsor-slogan">Adapazarı'nda <span>7/24</span> taksi</p>
+          <div class="sponsor-butonlar">
+            <a href="tel:+905304570152" aria-label="Ziraat Taksi telefonla ara">📞 Ara</a>
+            <a class="ikincil" href="https://ziraattaksiadapazari.com" target="_blank" rel="noopener" aria-label="Ziraat Taksi web sitesi"><span>🌐&nbsp;<span class="uzun">Web&nbsp;sitesi</span><span class="kisa">Site</span></span></a>
           </div>
         </div>
       </div></div></div>
