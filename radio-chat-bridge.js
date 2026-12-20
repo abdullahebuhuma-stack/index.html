@@ -30,7 +30,7 @@
     const transmit = async (entry, retry=true) => {
       try {
         const response=await fetch(api+'/message',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({id:entry.id,replyToken:entry.replyToken,name:'Dinleyici',text:entry.text}),signal:AbortSignal.timeout(15000)});
+          body:JSON.stringify({id:entry.id,replyToken:entry.replyToken,name:entry.name||'Dinleyici',text:entry.text}),signal:AbortSignal.timeout(15000)});
         if (!response.ok) { status(entry,response.status===429?'rate_limited':'failed'); return; }
         const result=await response.json(); status(entry,result.status); schedule(entry);
       } catch (_) {
@@ -54,7 +54,7 @@
       send(text) {
         if (!text || text.length>1500) return false;
         const entry={id:crypto.randomUUID(),replyToken:Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join(''),
-          text,createdAt:Date.now(),cursor:0,status:'pending'};
+          text,name:(options.getName?String(options.getName()||''):'').slice(0,40)||'Dinleyici',createdAt:Date.now(),cursor:0,status:'pending'};
         if(entries.size>=10){const oldest=entries.keys().next().value;clearTimeout(entries.get(oldest).timer);entries.delete(oldest);}
         entries.set(entry.id,entry);save();options.onMessage(entry);status(entry,'pending');transmit(entry);return true;
       }

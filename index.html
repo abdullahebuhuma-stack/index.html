@@ -130,6 +130,16 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 #cf{flex:none;display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel)}
 #ci{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:10px 14px;font:inherit;font-size:16px;outline:none}
 #cf button{background:var(--purple);color:#fff;font-weight:700;border-radius:99px;padding:0 18px;font-size:14px}
+#nf{flex:none;display:flex;flex-direction:column;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel)}
+#nf[hidden],#cf[hidden]{display:none}
+#nf .nt{font-size:13px;color:var(--text);font-weight:700}
+#nf .nr{display:flex;gap:8px}
+#nf input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:10px 14px;font:inherit;font-size:16px;outline:none}
+#nf input#nCity{flex:1}
+#nf button{background:var(--purple);color:#fff;font-weight:700;border-radius:99px;padding:10px 18px;font-size:14px}
+#nf .nx{font-size:11px;color:var(--faint)}
+#who{flex:none;font-size:11px;color:var(--faint);padding:0 14px 8px;background:var(--panel)}
+#who[hidden]{display:none}#who a{color:#c9a2ff;cursor:pointer;text-decoration:underline}
 .gdot{width:8px;height:8px;border-radius:50%;background:#2ee56a;box-shadow:0 0 8px #2ee56a;display:inline-block;animation:gp 1.8s ease-in-out infinite}@keyframes gp{50%{opacity:.35}}
 .soc{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
 .sc{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:none;color:#fff;white-space:nowrap}
@@ -389,6 +399,8 @@ body.yayin .sponsorbox{padding-bottom:7px}
     <div class="pin" id="pin" hidden></div>
     <div class="scroll" id="chat"></div>
     <form id="cf" autocomplete="off"><input id="ci" maxlength="200" placeholder="Mesaj yaz…" aria-label="Mesaj"><button type="submit">Gönder</button></form>
+    <div id="who" hidden>Adın: <span id="whoN"></span> · <a id="whoEdit" role="button" tabindex="0">değiştir</a></div>
+    <form id="nf" autocomplete="off" hidden><div class="nt">DJ YavRu sana adınla cevap versin 👋</div><div class="nr"><input id="nName" maxlength="20" placeholder="Adın" aria-label="Adın" required><input id="nCity" maxlength="14" placeholder="Şehir (isteğe)" aria-label="Şehrin"></div><button type="submit">Kaydet ve gönder</button><div class="nx">Adın yalnızca mesajlarında görünür.</div></form>
   </section>
 </div>
 
@@ -1253,10 +1265,24 @@ if (tracks.length){
   $('ci').addEventListener('input',()=>{ if(pinned.length) unpinAll(); });   // yeni mesaja başlayınca eskiler akışa karışır
   document.addEventListener('DOMContentLoaded',()=>{
     const conversations=new Map();
+    const NAME_KEY='radioai-listener-name-v1';
+    let me=null;
+    try{const v=JSON.parse(localStorage.getItem(NAME_KEY)||'null');if(v&&typeof v.name==='string'&&v.name.trim())me={name:v.name.trim().slice(0,20),city:String(v.city||'').trim().slice(0,14)};}catch(_){}
+    const label=p=>p?(p.city?p.name+' ('+p.city+')':p.name):'Dinleyici';
+    const showWho=()=>{$('who').hidden=!me;if(me)$('whoN').textContent=label(me);};
+    let pendingText='';
+    const askName=text=>{
+      pendingText=text||'';$('cf').hidden=true;$('who').hidden=true;$('nf').hidden=false;
+      if(me){$('nName').value=me.name;$('nCity').value=me.city;}
+      $('nf').querySelector('button').textContent=pendingText?'Kaydet ve gönder':'Kaydet';
+      setTimeout(()=>$('nName').focus(),50);
+    };
+    showWho();
     const bridge=window.RadioAITelegram({
       api:CONFIG.API,
+      getName:()=>label(me),
       onMessage(entry){
-        const message=pinAdd('Sen',entry.text,'me','Mesajın');
+        const message=pinAdd(entry.name&&entry.name!=='Dinleyici'?entry.name:'Sen',entry.text,'me','Mesajın');
         const wait=document.createElement('div');wait.className='wait';pin.appendChild(wait);
         conversations.set(entry.id,{wait,pins:[message],timer:null});
       },
@@ -1281,8 +1307,20 @@ if (tracks.length){
     $('ci').maxLength=1500;
     $('cf').addEventListener('submit',e=>{
       e.preventDefault();const i=$('ci'),text=i.value.trim();if(!text)return;
+      if(!me){askName(text);return;}
       unpinAll();if(bridge.send(text))i.value='';
     });
+    $('nf').addEventListener('submit',e=>{
+      e.preventDefault();
+      const name=$('nName').value.replace(/\s+/g,' ').trim().slice(0,20),city=$('nCity').value.replace(/\s+/g,' ').trim().slice(0,14);
+      if(!name){$('nName').focus();return;}
+      me={name,city};try{localStorage.setItem(NAME_KEY,JSON.stringify(me));}catch(_){}
+      $('nf').hidden=true;$('cf').hidden=false;showWho();
+      if(pendingText){unpinAll();if(bridge.send(pendingText))$('ci').value='';pendingText='';}
+    });
+    const edit=()=>askName('');
+    $('whoEdit').addEventListener('click',edit);
+    $('whoEdit').addEventListener('keydown',e=>{if(e.key==='Enter')edit();});
   });
 
   /* ---- İstanbul saatine göre değişen otomatik izleyici sayacı ---- */
@@ -1489,7 +1527,7 @@ if (tracks.length){
 </script>
 <script src="akis.js" defer></script>
 <script src="analytics.js?v=1" defer onload="if(window.RadioAIAnalytics) window.RadioAIAnalytics.start()"></script>
-<script src="radio-chat-bridge.js?v=1" defer></script>
+<script src="radio-chat-bridge.js?v=2" defer></script>
 </body>
 </html>
 
