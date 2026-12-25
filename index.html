@@ -516,7 +516,7 @@ const CONFIG = {
   //  1) drive: "Google Drive dosya kimliği"  (dosya "Bağlantıya sahip herkes" olarak paylaşılmış olmalı)
   //  2) file : "dosya-adi.mp3"             (şarkıyı index.html ile AYNI klasöre koyarsan önce o çalar, olmazsa Drive denenir)
   TRACKS: [
-    { title: "BarBar", file: "bar-bar.mp3", credit: "Söz & Müzik: Engin YAVRU" },
+    { title: "BarBar", file: "barbar-yeni.mp3", credit: "Söz & Müzik: Engin YAVRU" },
     { title: "Ben Yakamozun Sen Dolunayım", file: "ben-yakamozun-sen-dolunayim.mp3" },
     { title: "EskideN", file: "eskiden.mp3", credit: "Söz & Müzik: Gökçem Bengi Şakar" },
     { title: "ÇuvaldıZ", file: "cuvaldiz.mp3", credit: "Söz & Müzik: Engin YAVRU" },
@@ -580,7 +580,7 @@ let GIFT = null;
     const q = new URLSearchParams(location.search);
     const clean = (v,m) => String(v||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,m);
     const sid = (q.get('s')||'').toLowerCase(), to = clean(q.get('to'),30);
-    const gi = tracks.findIndex(t => baseOf(t) === sid);
+    const gi = tracks.findIndex(t => baseOf(t) === (sid === 'bar-bar' ? 'barbar-yeni' : sid));   // eski BarBar armağan linkleri yeni sürümü açar
     if (gi >= 0 && to) GIFT = { idx: gi, to, from: clean(q.get('f'),30), note: clean(q.get('n'),140), active: true };
   }catch(e){}
 })();
