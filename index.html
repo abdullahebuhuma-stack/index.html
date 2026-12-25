@@ -516,11 +516,11 @@ const CONFIG = {
   //  1) drive: "Google Drive dosya kimliği"  (dosya "Bağlantıya sahip herkes" olarak paylaşılmış olmalı)
   //  2) file : "dosya-adi.mp3"             (şarkıyı index.html ile AYNI klasöre koyarsan önce o çalar, olmazsa Drive denenir)
   TRACKS: [
+    { title: "BarBar", file: "bar-bar.mp3", credit: "Söz & Müzik: Engin YAVRU" },
     { title: "Ben Yakamozun Sen Dolunayım", file: "ben-yakamozun-sen-dolunayim.mp3" },
     { title: "EskideN", file: "eskiden.mp3", credit: "Söz & Müzik: Gökçem Bengi Şakar" },
     { title: "ÇuvaldıZ", file: "cuvaldiz.mp3", credit: "Söz & Müzik: Engin YAVRU" },
     { title: "YEDİ 77", file: "yedi-77.mp3", credit: "Söz & Müzik: Engin YAVRU" },
-    { title: "BarBar", file: "bar-bar.mp3", credit: "Söz & Müzik: Engin YAVRU" },
     { title: "Azıcık UcundaN", file: "azicikucundan.mp3", credit: "Söz & Müzik: Engin YAVRU" },
     { title: "Ne Beddua Ne Helallik", file: "bedduahelallik.mp3", credit: "Söz: Gökçem Bengi Şakar · Müzik: Engin YAVRU" },
     { title: "BestiE", file: "bestie.mp3", credit: "Söz & Müzik: Engin YAVRU" },
@@ -860,6 +860,11 @@ function newDedic(){
 const RESUME_KEY = 'radyoai_resume_v1';
 const RESUME_WINDOW_MS = 10 * 60 * 1000;
 // Her yeni giriş Döner kuşağıyla başlar; müzik sırası kayıtlı konumdan devam eder.
+// Öne çıkan şarkı (listenin 1.si): her dinleyici bir kez onunla başlar, sonra kaldığı yerden devam eder. Yeni şarkı öne alınınca anahtar kendiliğinden değişir.
+const FIRST_KEY = 'radyoai_ilk_' + (tracks[0] ? (tracks[0].file || tracks[0].title) : '');
+let firstHeard = false;
+try { firstHeard = localStorage.getItem(FIRST_KEY) === '1'; } catch(e){ firstHeard = true; }
+bind('playing', ()=>{ if (!firstHeard && !inAd && idx === 0){ firstHeard = true; try { localStorage.setItem(FIRST_KEY,'1'); } catch(e){} } });
 let resumeFromVisit = false;
 let pendingSeek = 0, started = false, livePos = 0, liveN = tracks.length;
 const fileOf = i => tracks[i].file || tracks[i].title;
@@ -880,7 +885,7 @@ function initLive(){
     const j = tracks.findIndex((_,k)=>fileOf(k) === r.f);
     if (j >= 0) r.i = j; else if (r.sig !== listSig()) r = null;
   }
-  if (!GIFT && !explicitJingle && r
+  if (!GIFT && !explicitJingle && firstHeard && r
       && Number.isInteger(r.i) && r.i >= 0 && r.i < tracks.length
       && Number.isFinite(r.savedAt) && age >= 0){
     resumeFromVisit = true;
@@ -1030,7 +1035,7 @@ if (tracks.length){
   openingJingle = true;
   songsSinceAd = 0;
   startAdBreak();
-  if (idx === 0 && !resumeAt) songsPerBreak = 2;   // yalnız baştan açılışta: Yakamoz ve EskideN arka arkaya, reklam sonra
+  if (idx === 0 && !resumeAt) songsPerBreak = 2;   // yalnız baştan açılışta: ilk iki şarkı (BarBar, Yakamoz) arka arkaya, reklam sonra
   $('gate').classList.add('sponsor-opening');
   $('openingSponsorImage').hidden=false;
   $('gate').querySelector('h2').textContent = 'DÖNER AĞACI';
