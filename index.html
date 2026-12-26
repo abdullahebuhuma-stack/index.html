@@ -115,9 +115,6 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 
 #gate{position:fixed;inset:0;z-index:50;background:rgba(8,8,12,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #gate.hide{display:none}
-#openingSponsorImage{width:min(65vw,260px);max-height:36dvh;object-fit:contain;margin-bottom:12px}
-#openingSponsorImage[hidden]{display:none}
-#gate.sponsor-opening .vinyl{display:none}
 #gate .vinyl{margin-bottom:24px;box-shadow:0 0 50px rgba(168,85,247,.25)}
 #gate h2{font-size:22px;letter-spacing:.06em;margin-bottom:8px}
 #gate p{font-size:13px;color:var(--dim);max-width:290px;line-height:1.55;margin-bottom:24px}
@@ -334,7 +331,6 @@ body.yayin #yayinInfo{display:block;flex:none;text-align:center;padding:14px 16p
 #showChat{display:none;border:1px solid #a855f780;border-radius:99px;padding:7px 10px;background:#21142f;color:#fff;font-size:11px;white-space:nowrap}
 body.yayin #showChat{display:block}
 @media(max-width:380px){body.yayin .brand{gap:6px}body.yayin .brand b{font-size:12px}body.yayin .live{padding:6px 8px}body.yayin header{gap:6px;padding:0 10px}}
-#openingSponsorImage{border-radius:50%;filter:drop-shadow(0 0 14px #c7762c55)}
 #donerOverlay{position:fixed;inset:0;z-index:65;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 #donerOverlay[hidden]{display:none}
 #donerVideo{display:block;width:min(84vw,420px);max-height:70dvh;aspect-ratio:1;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 22px #b46b3670);animation:masalEnter .7s cubic-bezier(.16,1,.3,1) both}
@@ -492,8 +488,6 @@ body.yayin .sponsorbox{padding-bottom:7px}
 </div>
 <div id="ezanBar" hidden><span id="ezanTxt"></span><button id="ezanPause" type="button">Müziği duraklat</button><button id="ezanClose" type="button" aria-label="Kapat">✕</button></div>
 <div id="gate">
-  <img id="openingSponsorImage" src="doner-agaci-poster.jpg" alt="Döner Ağacı — Odun ateşinde nefis et döneri" hidden>
-
   <div class="vinyl spin"><div class="label display">R</div></div>
   <h2 class="display">RADYOAI HAZIR</h2>
   <p id="gateTxt">Şarkılar kesintisiz çalacak. Başlamak için dokun.</p>
@@ -673,14 +667,11 @@ bind('timeupdate', ()=>{
   $('cur').textContent = fmt(audio.currentTime);
   if (audio.duration){ $('seek').value = audio.currentTime/audio.duration*1000; setFill($('seek')); }
 });
-/* ---- Döngü: Döner → jingle → 1 şarkı → Masal → Seda → jingle → 3 şarkı ---- */
-const ADS = { EVERY: 3, BREAK: [['masal-cay-evi.mp3'], ['Seda Baharat.mp3','spot-seda-baharat.mp3'], ['Jingle.mp3','jingle.mp3']], NAME: 'Seda Baharat' };   // her reklam için olası dosya adları
-const DONER_BREAK = [['doner-agaci-reklam.mp4'], ['Jingle.mp3','jingle.mp3']];
-let nextAdGroup = 'doner', songsPerBreak = 1;
-const nextBreakQueue = () => nextAdGroup === 'doner' ? DONER_BREAK : ADS.BREAK;
+/* ---- Döngü: açılış doğrudan şarkıyla → 2 şarkı → Masal → Seda → Döner → jingle → 3 şarkı → aynı kuşak ---- */
+const ADS = { EVERY: 3, BREAK: [['masal-cay-evi.mp3'], ['Seda Baharat.mp3','spot-seda-baharat.mp3'], ['doner-agaci-reklam.mp4'], ['Jingle.mp3','jingle.mp3']], NAME: 'Seda Baharat' };   // her reklam için olası dosya adları
+let songsPerBreak = 2;                            // ilk reklam arası 2 şarkıdan sonra, sonrakiler ADS.EVERY şarkıda bir
 let songsSinceAd = 0, adQ = [], inAd = false, adAlt = [], isIdent = false, totalSongs = 0;
 const IDENT = { EVERY: 0, FILE: 'kisa-jingle.mp3' };   // reklamsız aralarda her 2 şarkıda bir kısa jingle
-// Döner kuşağından sonra bir, Masal/Seda kuşağından sonra üç şarkı çalar.
 const adDue = () => ADS.BREAK.length > 0 && songsSinceAd + 1 >= songsPerBreak;
 const identDue = () => totalSongs + 1 > 2 && !adDue() && IDENT.EVERY > 0 && (totalSongs + 1) % IDENT.EVERY === 0;
 function startIdent(){
@@ -691,9 +682,8 @@ function startIdent(){
 }
 function sponsorParla(on){ const s = $('sponsor'); if (s) s.classList.toggle('parla', !!on); }
 function startAdBreak(){
-  inAd = true; isIdent = false; adQ = nextBreakQueue().map(group=>group.slice());
-  songsPerBreak = nextAdGroup === 'doner' ? 1 : 3;
-  nextAdGroup = nextAdGroup === 'doner' ? 'regular' : 'doner';
+  inAd = true; isIdent = false; adQ = ADS.BREAK.map(group=>group.slice());
+  songsPerBreak = ADS.EVERY;
   sponsorParla(false);
   $('title').textContent = '📢 Reklam Arası'; $('title').style.fontSize = '';
   $('sub').textContent = 'Sponsor: ' + ADS.NAME;
@@ -859,19 +849,22 @@ function newDedic(){
 /* ---- Sıralı liste: 10 dakika içinde kaldığı yer; sonra bir sonraki şarkı ---- */
 const RESUME_KEY = 'radyoai_resume_v1';
 const RESUME_WINDOW_MS = 10 * 60 * 1000;
-// Her yeni giriş Döner kuşağıyla başlar; müzik sırası kayıtlı konumdan devam eder.
-// Öne çıkan şarkı (listenin 1.si): her dinleyici bir kez onunla başlar, sonra kaldığı yerden devam eder. Yeni şarkı öne alınınca anahtar kendiliğinden değişir.
+// Her giriş listenin 1. şarkısıyla açılır, ardından dinleyicinin kaldığı sıradan devam eder. 10 dakika içindeki yenilemede aynı saniyeden sürer.
+// firstHeard: 1. şarkıyı hiç duymamış dinleyici, 10 dakika içinde dönse de onunla başlar.
 const FIRST_KEY = 'radyoai_ilk_' + (tracks[0] ? (tracks[0].file || tracks[0].title) : '');
 let firstHeard = false;
 try { firstHeard = localStorage.getItem(FIRST_KEY) === '1'; } catch(e){ firstHeard = true; }
 bind('playing', ()=>{ if (!firstHeard && !inAd && idx === 0){ firstHeard = true; try { localStorage.setItem(FIRST_KEY,'1'); } catch(e){} } });
 let resumeFromVisit = false;
+let afterFirst = -1;                              // açılış şarkısından sonra geçilecek sıra (-1: normal sıra)
 let pendingSeek = 0, started = false, livePos = 0, liveN = tracks.length;
 const fileOf = i => tracks[i].file || tracks[i].title;
 const listSig = () => tracks.map((_,i)=>fileOf(i)).join('|');
+const peekNext = () => idx === 0 && afterFirst > 0 ? afterFirst : (idx + 1) % tracks.length;
 function nextIndex(dir){
   pendingSeek = 0;
-  livePos = (idx + dir + tracks.length) % tracks.length; liveN = tracks.length;
+  livePos = dir === 1 ? peekNext() : (idx + dir + tracks.length) % tracks.length; liveN = tracks.length;
+  afterFirst = -1;
   return livePos;
 }
 function initLive(){
@@ -885,13 +878,19 @@ function initLive(){
     const j = tracks.findIndex((_,k)=>fileOf(k) === r.f);
     if (j >= 0) r.i = j; else if (r.sig !== listSig()) r = null;
   }
-  if (!GIFT && !explicitJingle && firstHeard && r
+  if (!GIFT && !explicitJingle && r
       && Number.isInteger(r.i) && r.i >= 0 && r.i < tracks.length
       && Number.isFinite(r.savedAt) && age >= 0){
-    resumeFromVisit = true;
-    i = !r.inAd && age < RESUME_WINDOW_MS ? r.i : (r.i + 1) % tracks.length;
-    t = !r.inAd && age < RESUME_WINDOW_MS && Number.isFinite(r.t) && r.t > 0 ? r.t : 0;
-    if(Number.isInteger(r.songsSinceAd) && r.songsSinceAd >= 0 && r.songsSinceAd < ADS.EVERY) songsSinceAd=r.songsSinceAd;
+    const a = tracks.findIndex((_,k)=>fileOf(k) === r.a);      // açılış şarkısı çalarken çıkmışsa bekleyen sıra
+    if (firstHeard && !r.inAd && age < RESUME_WINDOW_MS){       // kısa ara: kaldığı saniyeden
+      resumeFromVisit = true;
+      i = r.i; t = Number.isFinite(r.t) && r.t > 0 ? r.t : 0;
+      if (i === 0 && a > 0) afterFirst = a;
+      if (Number.isInteger(r.songsSinceAd) && r.songsSinceAd >= 0 && r.songsSinceAd < ADS.EVERY) songsSinceAd = r.songsSinceAd;
+    } else {                                                    // yeni giriş: önce 1. şarkı, sonra kaldığı sıra
+      const n = r.i === 0 ? a : (r.i + 1) % tracks.length;
+      if (n > 0) afterFirst = n;
+    }
   }
   if (GIFT){ i = GIFT.idx; t = 0; }               // armağan linki: o şarkı baştan başlar
   livePos = i; liveN = tracks.length;
@@ -901,7 +900,7 @@ function initLive(){
 function saveLive(){
   if (!started || pendingSeek > 0) return;
   const opening = openingJingle;                    // açılış reklamında: sıradaki şarkı ve saniyesi saklanır
-  try { localStorage.setItem(RESUME_KEY, JSON.stringify({ sig: listSig(), f: fileOf(idx), i: idx, t: opening ? resumeAt : (audio.currentTime || 0), savedAt: Date.now(), inAd: opening ? false : inAd, songsSinceAd: songsSinceAd })); } catch(e){}
+  try { localStorage.setItem(RESUME_KEY, JSON.stringify({ sig: listSig(), f: fileOf(idx), i: idx, a: idx === 0 && afterFirst > 0 ? fileOf(afterFirst) : '', t: opening ? resumeAt : (audio.currentTime || 0), savedAt: Date.now(), inAd: opening ? false : inAd, songsSinceAd: songsSinceAd })); } catch(e){}
 }
 bind('loadedmetadata', ()=>{
   if (pendingSeek > 0){
@@ -939,10 +938,10 @@ function useSource(src){
 function prepareNext(){
   if (crossfadeBlocked || xfading || unlocking || !tracks.length) return;
   let src;
-  if (inAd) src = adQ.length ? encodeURI(adQ[0][0]) : sources(tracks[openingJingle ? idx : (idx+1)%tracks.length])[0];
-  else if (adDue()) src = encodeURI(nextBreakQueue()[0][0]);
+  if (inAd) src = adQ.length ? encodeURI(adQ[0][0]) : sources(tracks[openingJingle ? idx : peekNext()])[0];
+  else if (adDue()) src = encodeURI(ADS.BREAK[0][0]);
   else if (identDue()) src = encodeURI(IDENT.FILE);
-  else src = sources(tracks[(idx+1)%tracks.length])[0];
+  else src = sources(tracks[peekNext()])[0];
   const el = otherDeck();
   if (prepared && prepared.el === el && prepared.src === src) return;
   el.pause(); el.preload = 'auto'; el.src = src;
@@ -987,7 +986,7 @@ function showMeta(){
 function startXfade(){
   if (crossfadeBlocked || !WA || xfading || unlocking || !prepared || prepared.el.readyState < 3) return;
   const old = audio, prevIdx = idx, nw = prepared.el;
-  const next = (idx+1)%tracks.length;
+  const next = peekNext();
   if (prepared.src !== sources(tracks[next])[0]) return;
   const expected = prepared, attempt = ++fadeAttempt;
   xfading = true; nw.volume = 0;
@@ -1029,17 +1028,12 @@ $('start').onclick = ()=>{ $('gate').classList.add('hide'); started = true; play
 if (!tracks.length){ $('gateTxt').textContent = 'Listede şarkı yok.'; $('start').style.display = 'none'; }
 else initLive();
 
-/* Her girişte Döner → radyo jingle → 1 şarkı; sonra Masal → Seda → jingle → 3 şarkı. */
+/* Açılış: reklamsız, doğrudan şarkı. */
 if (tracks.length){
-  resumeAt = pendingSeek; pendingSeek = 0;          // dinleyici kaldığı yerden devam eder
-  openingJingle = true;
-  songsSinceAd = 0;
-  startAdBreak();
-  if (idx === 0 && !resumeAt) songsPerBreak = 2;   // yalnız baştan açılışta: ilk iki şarkı (BarBar, Yakamoz) arka arkaya, reklam sonra
-  $('gate').classList.add('sponsor-opening');
-  $('openingSponsorImage').hidden=false;
-  $('gate').querySelector('h2').textContent = 'DÖNER AĞACI';
-  $('gateTxt').textContent = 'Odun ateşinde nefis et döneri. RadyoAI yayınına başlamak için dokun.';
+  if (!GIFT){
+    $('gate').querySelector('h2').textContent = 'RADYOAI';
+    $('gateTxt').textContent = pendingSeek > 0 ? 'Kaldığın yerden devam etmek için dokun.' : 'Yayın ' + tracks[idx].title + ' ile açılıyor. Başlamak için dokun.';
+  }
   $('start').innerHTML = '<i></i>YAYINI DİNLE';
   bind('playing', ()=>{ $('gate').classList.add('hide'); started = true; });
 }
